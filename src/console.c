@@ -14,7 +14,7 @@ _nc_fallback2(const char *name)
     static short numbers[NUMCOUNT];
     static char *strings[STRCOUNT];
     static TERMTYPE2 profile = {
-        .term_names = "edos|EFI64-DOS ANSI console",
+        .term_names = "edos-256color|edos|EFI64-DOS ANSI console",
         .Booleans = flags, .Numbers = numbers, .Strings = strings,
         .num_Booleans = BOOLCOUNT, .num_Numbers = NUMCOUNT, .num_Strings = STRCOUNT
     };
@@ -24,8 +24,8 @@ _nc_fallback2(const char *name)
     memset(numbers, -1, sizeof numbers);
     columns = fb_width() ? fb_width()/8 : 80;
     lines = fb_height() ? fb_height()/16 : 25;
-    max_colors = 8;
-    max_pairs = 64;
+    max_colors = 256;
+    max_pairs = 256;
     auto_right_margin = TRUE;
     back_color_erase = TRUE;
     cursor_address = "\033[%i%p1%d;%p2%dH";
@@ -36,8 +36,8 @@ _nc_fallback2(const char *name)
     enter_bold_mode = "\033[1m";
     enter_reverse_mode = "\033[7m";
     exit_attribute_mode = "\033[0m";
-    set_a_foreground = "\033[3%p1%dm";
-    set_a_background = "\033[4%p1%dm";
+    set_a_foreground = "\033[38;5;%p1%dm";
+    set_a_background = "\033[48;5;%p1%dm";
     orig_pair = "\033[39;49m";
     key_up = "\033[A"; key_down = "\033[B";
     key_right = "\033[C"; key_left = "\033[D";

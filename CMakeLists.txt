@@ -15,13 +15,33 @@ endif()
 file(STRINGS "${gen}/sources.txt" sources)
 list(FILTER sources EXCLUDE REGEX "/lib_twait.c$")
 configure_file("../musl-libc/upstream/arch/generic/bits/termios.h" "${gen}/target/edos-termios-bits.h" COPYONLY)
+# Populate the fixed palette using the same RGB values as the console.
+set(color_src "${CMAKE_CURRENT_SOURCE_DIR}/upstream/ncurses/base/lib_color.c")
+set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${color_src}")
+file(READ "${color_src}" color_body)
+set(init_call "init_color_table(NCURSES_SP_ARG);")
+string(FIND "${color_body}" "${init_call}" init_offset)
+if(init_offset LESS 0)
+    message(FATAL_ERROR "Cannot locate ncurses palette initialization")
+endif()
+string(REPLACE "${init_call}" "${init_call}
+    for (int i = 0; i < COLORS; ++i) {
+        unsigned rgb = EdosConsoleRGB(i);
+        color_t *c = &SP_PARM->_color_table[i];
+        c->red = ((rgb >> 16) * 1000 + 127) / 255;
+        c->green = (((rgb >> 8) & 255) * 1000 + 127) / 255;
+        c->blue = ((rgb & 255) * 1000 + 127) / 255;
+    }" color_body "${color_body}")
+file(GENERATE OUTPUT "${gen}/lib_color.c" CONTENT "#include <efi64dos/console_palette.h>\n${color_body}")
+list(REMOVE_ITEM sources "${color_src}")
+list(APPEND sources "${gen}/lib_color.c")
 foreach(lib ncurses kernel_ncurses)
     add_library(${lib} STATIC ${sources} src/console.c)
     target_compile_options(${lib} PRIVATE -Os)
     target_compile_definitions(${lib} PRIVATE HAVE_CONFIG_H BUILDING_NCURSES NCURSES_STATIC NDEBUG
         tcgetattr=edos_nc_get tcsetattr=edos_nc_set tcflush=edos_nc_flush cfgetospeed=edos_nc_speed)
     target_include_directories(${lib} PUBLIC "$<BUILD_INTERFACE:${gen}/target>"
-        PRIVATE "${gen}/ncurses" upstream/ncurses "${gen}/include" upstream/include)
+        PRIVATE ../drivers/include "${gen}/ncurses" upstream/ncurses "${gen}/include" upstream/include)
 endforeach()
 target_include_directories(kernel_ncurses BEFORE PRIVATE kernel)
 target_link_libraries(kernel_ncurses PRIVATE kernel_platform)
