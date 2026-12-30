@@ -44,6 +44,7 @@ _nc_fallback2(const char *name)
     key_home = "\033[H"; key_end = "\033[F";
     key_ppage = "\033[5~"; key_npage = "\033[6~";
     key_dc = "\033[3~"; key_ic = "\033[2~";
+    key_btab = "\033[Z";
     key_backspace = "\177";
     return &profile;
 #undef CUR
