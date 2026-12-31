@@ -18,7 +18,7 @@ with tempfile.TemporaryDirectory() as tmp, (output/'configure.log').open('w') as
     run('sh','src/configure','--without-ada','--without-cxx','--without-cxx-binding',
         '--without-tests','--without-progs','--without-debug','--disable-widec',
         '--disable-database','--with-fallbacks=ansi','--without-manpages','--disable-ext-mouse',
-        '--disable-home-terminfo','--without-pthread','--disable-sigwinch')
+        '--disable-home-terminfo','--without-pthread','--disable-sigwinch', *sys.argv[2:])
     # The target provides its own embedded profile instead of running host tic.
     (work/'ncurses/fallback.c').touch()
     for part in ['include','ncurses']:

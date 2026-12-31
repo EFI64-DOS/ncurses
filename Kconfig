@@ -1,0 +1,6 @@
+comment "ncurses supplies terminal support for nano, procps and the SDK"
+
+config NCURSES_OPTIONS
+    string "ncurses generator configure options"
+    help
+      Extra arguments for the upstream ncurses host source generator.
